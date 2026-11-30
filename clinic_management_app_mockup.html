@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0ea5e9', // Sky 500
+                        'primary-dark': '#0284c7', // Sky 600
+                        'primary-light': '#e0f2fe', // Sky 100
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for a cleaner SaaS look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-gray-50 antialiased overflow-hidden">
+
+    <!-- ================= AUTHENTICATION LAYOUT ================= -->
+    <div id="auth-layout" class="flex w-full h-screen">
+        <!-- Left Side: Visual -->
+        <div class="hidden md:flex md:w-1/2 bg-primary flex-col justify-center items-center p-12 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 32px 32px;"></div>
+            <div class="relative z-10 text-white max-w-lg">
+                <i data-lucide="activity" class="w-16 h-16 mb-6"></i>
+                <h1 class="text-4xl font-bold mb-4 leading-tight">Modern Care,<br>Delivered to Your Door.</h1>
+                <p class="text-primary-light text-lg">Manage your clinic, schedules, and homecare patients seamlessly all in one place.</p>
+            </div>
+        </div>
+        
+        <!-- Right Side: Form -->
+        <div class="w-full md:w-1/2 flex justify-center items-center p-8 bg-white">
+            <div class="w-full max-w-md">
+                <div class="mb-8 text-center md:text-left">
+                    <div class="flex items-center justify-center md:justify-start text-primary mb-4">
+                        <i data-lucide="stethoscope" class="w-8 h-8 mr-2"></i>
+                        <span class="text-2xl font-bold">CareFlow</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">Welcome back</h2>
+                    <p class="text-gray-500 mt-1">Please enter your details to sign in.</p>
+                </div>
+
+                <form onsubmit="event.preventDefault(); login();" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" value="admin@clinic.com" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" value="password123" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all" required>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input type="checkbox" class="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary">
+                            <label class="ml-2 text-sm font-medium text-gray-700">Remember me</label>
+                        </div>
+                        <a href="#" class="text-sm font-medium text-primary hover:underline">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-medium py-2.5 rounded-lg transition-colors flex justify-center items-center">
+                        Sign In
+                    </button>
+                    <p class="text-center text-sm text-gray-500 mt-4">
+                        Don't have an account? <a href="#" class="text-primary hover:underline font-medium">Register here</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP LAYOUT ================= -->
+    <div id="app-layout" class="hidden h-screen flex w-full bg-gray-50">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col hidden md:flex z-20">
+            <div class="h-16 flex items-center px-6 border-b border-gray-200">
+                <i data-lucide="stethoscope" class="w-6 h-6 text-primary mr-2"></i>
+                <span class="text-xl font-bold text-gray-900">CareFlow</span>
+            </div>
+            
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 mt-4">Main Menu</p>
+                <a href="#" onclick="navigate('dashboard')" id="nav-dashboard" class="nav-link flex items-center px-3 py-2.5 text-sm font-medium rounded-lg text-primary bg-primary-light transition-colors">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i> Dashboard
+                </a>
+                <a href="#" onclick="navigate('reservation')" id="nav-reservation" class="nav-link flex items-center px-3 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:text-primary hover:bg-gray-50 transition-colors">
+                    <i data-lucide="calendar-plus" class="w-5 h-5 mr-3"></i> Reservations
+                </a>
+                <a href="#" onclick="navigate('schedule')" id="nav-schedule" class="nav-link flex items-center px-3 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:text-primary hover:bg-gray-50 transition-colors">
+                    <i data-lucide="calendar-clock" class="w-5 h-5 mr-3"></i> Staff Schedule
+                </a>
+                
+                <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 mt-6">Finance & Data</p>
+                <a href="#" onclick="navigate('transactions')" id="nav-transactions" class="nav-link flex items-center px-3 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:text-primary hover:bg-gray-50 transition-colors">
+                    <i data-lucide="receipt" class="w-5 h-5 mr-3"></i> Transactions
+                </a>
+                <a href="#" onclick="navigate('patients')" id="nav-patients" class="nav-link flex items-center px-3 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:text-primary hover:bg-gray-50 transition-colors">
+                    <i data-lucide="users" class="w-5 h-5 mr-3"></i> Patients Data
+                </a>
+                <a href="#" onclick="navigate('reports')" id="nav-reports" class="nav-link flex items-center px-3 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:text-primary hover:bg-gray-50 transition-colors">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 mr-3"></i> Reports
+                </a>
+
+                <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 mt-6">System</p>
+                <a href="#" onclick="navigate('settings')" id="nav-settings" class="nav-link flex items-center px-3 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:text-primary hover:bg-gray-50 transition-colors">
+                    <i data-lucide="monitor-cog" class="w-5 h-5 mr-3"></i> Landing Settings
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-gray-200">
+                <a href="#" onclick="logout()" class="flex items-center px-3 py-2 text-sm font-medium rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                    <i data-lucide="log-out" class="w-5 h-5 mr-3"></i> Log Out
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+            
+            <!-- Top Header -->
+            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shrink-0">
+                <div class="flex items-center">
+                    <button class="md:hidden text-gray-500 hover:text-primary mr-4">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <div class="relative hidden sm:block">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" placeholder="Search patients, invoices..." class="pl-9 pr-4 py-1.5 border border-gray-200 rounded-full text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-64">
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-gray-400 hover:text-primary transition-colors">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="flex items-center border-l border-gray-200 pl-4 cursor-pointer">
+                        <img src="https://i.pravatar.cc/150?img=32" alt="Avatar" class="w-8 h-8 rounded-full border border-gray-200">
+                        <div class="ml-2 hidden md:block">
+                            <p class="text-sm font-medium text-gray-700">Dr. Sarah Doe</p>
+                            <p class="text-xs text-gray-500">Superadmin</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Page Content -->
+            <div class="flex-1 overflow-y-auto p-4 md:p-6 pb-24">
+                
+                <!-- ====== PAGE: DASHBOARD ====== -->
+                <div id="page-dashboard" class="page-section block">
+                    <div class="flex justify-between items-end mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900">Dashboard Overview</h2>
+                            <p class="text-gray-500 text-sm mt-1">Here is what's happening at your clinic today.</p>
+                        </div>
+                        <button class="hidden sm:flex items-center px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-sm font-medium shadow-sm hover:bg-gray-50">
+                            <i data-lucide="calendar" class="w-4 h-4 mr-2 text-gray-500"></i> Today, Oct 24
+                        </button>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+                        <!-- Card 1 -->
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center">
+                            <div class="w-12 h-12 rounded-full bg-primary-light flex items-center justify-center text-primary mr-4">
+                                <i data-lucide="users" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Total Patients</p>
+                                <p class="text-2xl font-bold text-gray-900">1,248</p>
+                            </div>
+                        </div>
+                        <!-- Card 2 -->
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center">
+                            <div class="w-12 h-12 rounded-full bg-primary-light flex items-center justify-center text-primary mr-4">
+                                <i data-lucide="home" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Homecare Visits</p>
+                                <p class="text-2xl font-bold text-gray-900">12 <span class="text-xs text-green-500 font-normal ml-1">Today</span></p>
+                            </div>
+                        </div>
+                        <!-- Card 3 -->
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center">
+                            <div class="w-12 h-12 rounded-full bg-primary-light flex items-center justify-center text-primary mr-4">
+                                <i data-lucide="wallet" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Today's Revenue</p>
+                                <p class="text-2xl font-bold text-gray-900">Rp 4.5M</p>
+                            </div>
+                        </div>
+                        <!-- Card 4 -->
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center">
+                            <div class="w-12 h-12 rounded-full bg-primary-light flex items-center justify-center text-primary mr-4">
+                                <i data-lucide="activity" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Active Staff</p>
+                                <p class="text-2xl font-bold text-gray-900">8 / 15</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Recent Appointments Table -->
+                        <div class="lg:col-span-2 bg-white border border-gray-100 rounded-xl shadow-sm">
+                            <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                                <h3 class="font-bold text-gray-900">Upcoming Appointments</h3>
+                                <a href="#" onclick="navigate('reservation')" class="text-sm text-primary hover:underline font-medium">View All</a>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm text-gray-600">
+                                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                                        <tr>
+                                            <th class="px-6 py-3 font-medium">Patient</th>
+                                            <th class="px-6 py-3 font-medium">Service</th>
+                                            <th class="px-6 py-3 font-medium">Type</th>
+                                            <th class="px-6 py-3 font-medium">Time</th>
+                                            <th class="px-6 py-3 font-medium text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-100">
+                                        <tr class="hover:bg-gray-50 transition-colors">
+                                            <td class="px-6 py-4 font-medium text-gray-900">Budi Santoso</td>
+                                            <td class="px-6 py-4">General Checkup</td>
+                                            <td class="px-6 py-4">
+                                                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-emerald-100 text-emerald-700">
+                                                    <i data-lucide="home" class="w-3 h-3 mr-1"></i> Homecare
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4">10:00 AM</td>
+                                            <td class="px-6 py-4 text-right">
+                                                <button class="text-primary hover:text-primary-dark"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50 transition-colors">
+                                            <td class="px-6 py-4 font-medium text-gray-900">Siti Aminah</td>
+                                            <td class="px-6 py-4">Pediatrics</td>
+                                            <td class="px-6 py-4">
+                                                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700">
+                                                    <i data-lucide="building" class="w-3 h-3 mr-1"></i> In-Clinic
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4">11:30 AM</td>
+                                            <td class="px-6 py-4 text-right">
+                                                <button class="text-primary hover:text-primary-dark"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Staff Availability Widget -->
+                        <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-6">
+                            <h3 class="font-bold text-gray-900 mb-4">Staff on Duty</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full bg-emerald-500 mr-2"></div>
+                                        <span class="text-sm font-medium">Dr. Andi (Field)</span>
+                                    </div>
+                                    <span class="text-xs text-gray-500">Homecare</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full bg-primary mr-2"></div>
+                                        <span class="text-sm font-medium">Nurse Ratna</span>
+                                    </div>
+                                    <span class="text-xs text-gray-500">In-Clinic</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full bg-gray-300 mr-2"></div>
+                                        <span class="text-sm font-medium">Dr. Budi</span>
+                                    </div>
+                                    <span class="text-xs text-gray-500">Off Duty</span>
+                                </div>
+                            </div>
+                            <button class="w-full mt-6 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
+                                View Full Schedule
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== PAGE: RESERVATIONS (HOMECARE WIZARD) ====== -->
+                <div id="page-reservation" class="page-section hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">New Reservation</h2>
+                        <p class="text-gray-500 text-sm mt-1">Book a clinic or homecare service for a patient.</p>
+                    </div>
+
+                    <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-6 max-w-4xl">
+                        <!-- Progress Bar -->
+                        <div class="flex items-center mb-8">
+                            <div class="flex items-center text-primary">
+                                <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">1</div>
+                                <span class="ml-2 font-medium">Service</span>
+                            </div>
+                            <div class="flex-1 h-px bg-gray-200 mx-4"></div>
+                            <div class="flex items-center text-gray-400">
+                                <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center font-bold text-sm">2</div>
+                                <span class="ml-2 font-medium">Schedule</span>
+                            </div>
+                            <div class="flex-1 h-px bg-gray-200 mx-4"></div>
+                            <div class="flex items-center text-gray-400">
+                                <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center font-bold text-sm">3</div>
+                                <span class="ml-2 font-medium">Confirm</span>
+                            </div>
+                        </div>
+
+                        <!-- Step 1 Content -->
+                        <div class="space-y-6">
+                            <!-- Toggle Type -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-3">Service Location Type</label>
+                                <div class="flex p-1 bg-gray-100 rounded-lg max-w-sm">
+                                    <button class="flex-1 py-2 text-sm font-medium rounded-md text-gray-500 hover:text-gray-900">In-Clinic</button>
+                                    <button class="flex-1 py-2 text-sm font-medium rounded-md bg-white shadow text-primary">Homecare</button>
+                                </div>
+                            </div>
+
+                            <!-- Address (Shows if Homecare) -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Patient Home Address</label>
+                                <div class="relative">
+                                    <i data-lucide="map-pin" class="w-5 h-5 absolute left-3 top-3 text-gray-400"></i>
+                                    <textarea class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none" rows="2" placeholder="Enter complete address for nurse dispatch..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Service Selection -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-3">Select Service Package</label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <!-- Selected Card -->
+                                    <div class="border-2 border-primary bg-primary-light/20 rounded-xl p-4 cursor-pointer relative">
+                                        <div class="absolute top-4 right-4 text-primary">
+                                            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                                        </div>
+                                        <h4 class="font-bold text-gray-900 text-lg mb-1">General Health Check</h4>
+                                        <p class="text-sm text-gray-500 mb-3">Blood pressure, temp, basic vitals.</p>
+                                        <div class="font-bold text-primary">Rp 150.000 <span class="text-xs text-gray-500 font-normal">+ Travel Fee</span></div>
+                                    </div>
+                                    <!-- Unselected Card -->
+                                    <div class="border-2 border-gray-100 hover:border-gray-300 rounded-xl p-4 cursor-pointer transition-colors">
+                                        <h4 class="font-bold text-gray-900 text-lg mb-1">IV Therapy (Vitamin C)</h4>
+                                        <p class="text-sm text-gray-500 mb-3">Immune booster infusion performed by nurse.</p>
+                                        <div class="font-bold text-gray-900">Rp 350.000 <span class="text-xs text-gray-500 font-normal">+ Travel Fee</span></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action -->
+                            <div class="pt-4 flex justify-end">
+                                <button class="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white font-medium rounded-lg transition-colors flex items-center">
+                                    Next Step <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== PAGE: TRANSACTIONS ====== -->
+                <div id="page-transactions" class="page-section hidden">
+                    <div class="flex justify-between items-end mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900">Transactions & Billing</h2>
+                            <p class="text-gray-500 text-sm mt-1">Manage invoices and track payments.</p>
+                        </div>
+                        <button class="flex items-center px-4 py-2 border-2 border-primary text-primary hover:bg-primary-light rounded-lg text-sm font-medium transition-colors">
+                            <i data-lucide="download" class="w-4 h-4 mr-2"></i> Export PDF
+                        </button>
+                    </div>
+
+                    <div class="bg-white border border-gray-100 rounded-xl shadow-sm">
+                        <!-- Filter Bar -->
+                        <div class="p-4 border-b border-gray-100 flex flex-wrap gap-4 items-center justify-between">
+                            <div class="flex gap-4">
+                                <select class="bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-primary focus:border-primary block px-3 py-2 outline-none">
+                                    <option>All Status</option>
+                                    <option>Paid</option>
+                                    <option>Unpaid</option>
+                                </select>
+                                <select class="bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-primary focus:border-primary block px-3 py-2 outline-none">
+                                    <option>All Services</option>
+                                    <option>Homecare</option>
+                                    <option>In-Clinic</option>
+                                </select>
+                            </div>
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-gray-400"></i>
+                                <input type="text" placeholder="Search invoice ID..." class="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-primary">
+                            </div>
+                        </div>
+
+                        <!-- Data Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm text-gray-600">
+                                <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-6 py-4 font-medium">Invoice ID</th>
+                                        <th class="px-6 py-4 font-medium">Date</th>
+                                        <th class="px-6 py-4 font-medium">Patient</th>
+                                        <th class="px-6 py-4 font-medium">Amount</th>
+                                        <th class="px-6 py-4 font-medium">Status</th>
+                                        <th class="px-6 py-4 font-medium text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-6 py-4 font-medium text-primary">#INV-2026-081</td>
+                                        <td class="px-6 py-4">Oct 24, 2026</td>
+                                        <td class="px-6 py-4 text-gray-900 font-medium">Budi Santoso</td>
+                                        <td class="px-6 py-4 font-medium">Rp 200.000</td>
+                                        <td class="px-6 py-4">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">Paid</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <button class="text-gray-400 hover:text-primary"><i data-lucide="more-vertical" class="w-5 h-5"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-6 py-4 font-medium text-primary">#INV-2026-082</td>
+                                        <td class="px-6 py-4">Oct 24, 2026</td>
+                                        <td class="px-6 py-4 text-gray-900 font-medium">Siti Aminah</td>
+                                        <td class="px-6 py-4 font-medium">Rp 150.000</td>
+                                        <td class="px-6 py-4">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">Unpaid</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <button class="text-gray-400 hover:text-primary"><i data-lucide="more-vertical" class="w-5 h-5"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-6 py-4 font-medium text-primary">#INV-2026-080</td>
+                                        <td class="px-6 py-4">Oct 23, 2026</td>
+                                        <td class="px-6 py-4 text-gray-900 font-medium">Joko Widodo</td>
+                                        <td class="px-6 py-4 font-medium">Rp 450.000</td>
+                                        <td class="px-6 py-4">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">Refunded</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <button class="text-gray-400 hover:text-primary"><i data-lucide="more-vertical" class="w-5 h-5"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination Pagination -->
+                        <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
+                            <span>Showing 1 to 3 of 124 results</span>
+                            <div class="flex space-x-1">
+                                <button class="px-3 py-1 border border-gray-200 rounded hover:bg-gray-50 disabled:opacity-50" disabled>Prev</button>
+                                <button class="px-3 py-1 bg-primary text-white rounded">1</button>
+                                <button class="px-3 py-1 border border-gray-200 rounded hover:bg-gray-50">2</button>
+                                <button class="px-3 py-1 border border-gray-200 rounded hover:bg-gray-50">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ====== PAGE: SETTINGS (CMS) ====== -->
+                <div id="page-settings" class="page-section hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Landing Page Settings</h2>
+                        <p class="text-gray-500 text-sm mt-1">Manage the content shown on the public clinic website.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="md:col-span-1">
+                            <h3 class="text-lg font-bold text-gray-900 mb-2">Hero Section</h3>
+                            <p class="text-sm text-gray-500 mb-4">This is the first thing patients see when they visit your website.</p>
+                        </div>
+                        <div class="md:col-span-2 bg-white border border-gray-100 rounded-xl shadow-sm p-6 space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Hero Title</label>
+                                <input type="text" value="Modern Care, Delivered to Your Door." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Hero Subtitle</label>
+                                <textarea class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none" rows="3">Professional doctors and nurses available for in-clinic visits and homecare services.</textarea>
+                            </div>
+                            <div class="pt-2 flex justify-end">
+                                <button class="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-medium rounded-lg transition-colors">Save Changes</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Placeholder for other pages -->
+                <div id="page-patients" class="page-section hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Patient Management</h2>
+                    <div class="bg-white p-12 text-center rounded-xl border border-gray-100 shadow-sm text-gray-500">
+                        <i data-lucide="users" class="w-12 h-12 mx-auto text-gray-300 mb-3"></i>
+                        <p>Patient data module will be displayed here.</p>
+                    </div>
+                </div>
+                <div id="page-schedule" class="page-section hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Staff Schedule</h2>
+                    <div class="bg-white p-12 text-center rounded-xl border border-gray-100 shadow-sm text-gray-500">
+                        <i data-lucide="calendar-clock" class="w-12 h-12 mx-auto text-gray-300 mb-3"></i>
+                        <p>Employee shifting and schedule module will be displayed here.</p>
+                    </div>
+                </div>
+                <div id="page-reports" class="page-section hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Financial Reports</h2>
+                    <div class="bg-white p-12 text-center rounded-xl border border-gray-100 shadow-sm text-gray-500">
+                        <i data-lucide="bar-chart-3" class="w-12 h-12 mx-auto text-gray-300 mb-3"></i>
+                        <p>Chart and reporting module will be displayed here.</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Initialize Icons and Logic -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Simulate Login
+        function login() {
+            document.getElementById('auth-layout').classList.add('hidden');
+            document.getElementById('app-layout').classList.remove('hidden');
+            navigate('dashboard'); // Default page after login
+        }
+
+        // Simulate Logout
+        function logout() {
+            document.getElementById('app-layout').classList.add('hidden');
+            document.getElementById('auth-layout').classList.remove('hidden');
+        }
+
+        // Simple SPA Navigation logic
+        function navigate(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page-section');
+            pages.forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('block');
+            });
+
+            // Show target page
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('block');
+            }
+
+            // Update sidebar active states
+            const links = document.querySelectorAll('.nav-link');
+            links.forEach(link => {
+                // Reset styles
+                link.classList.remove('bg-primary-light', 'text-primary');
+                link.classList.add('text-gray-600');
+            });
+
+            // Set active style
+            const activeLink = document.getElementById('nav-' + pageId);
+            if (activeLink) {
+                activeLink.classList.remove('text-gray-600');
+                activeLink.classList.add('bg-primary-light', 'text-primary');
+            }
+        }
+    </script>
+</body>
+</html>
